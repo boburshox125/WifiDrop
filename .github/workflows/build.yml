@@ -68,7 +68,7 @@ jobs:
 
   release:
     needs: [desktop, ios]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -83,4 +83,16 @@ jobs:
           cp out/WiFiDrop-iOS-unsigned-ipa/WiFiDrop-unsigned.ipa rel/WiFiDrop-iOS-unsigned.ipa
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          target_commitish: ${{ github.sha }}
+          name: WiFiDrop ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          make_latest: true
+          overwrite_files: true
+          body: |
+            ## Yuklab olish
+            - **Windows:** `WiFiDrop-Windows.exe`: ikki marta bosing
+            - **macOS:** `WiFiDrop-macOS`: Terminal'da `chmod +x WiFiDrop-macOS && ./WiFiDrop-macOS`
+            - **Linux:** `WiFiDrop-Linux`
+            - **iPhone:** `WiFiDrop-iOS-unsigned.ipa`: Sideloadly yoki AltStore orqali o'rnating
+              (yoki ilovasiz: kompyuter ekranidagi QR kodni iPhone kamerasi bilan skanerlang)
           files: rel/*
