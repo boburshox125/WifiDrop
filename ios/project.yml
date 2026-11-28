@@ -1,0 +1,38 @@
+name: WiFiDrop
+options:
+  bundleIdPrefix: uz.wifidrop
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+targets:
+  WiFiDrop:
+    type: application
+    platform: iOS
+    sources: [WiFiDrop]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uz.wifidrop.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: YES
+    info:
+      path: WiFiDrop/Info.plist
+      properties:
+        CFBundleDisplayName: WiFiDrop
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocalNetworkUsageDescription: "Kompyuter bilan Wi-Fi orqali fayl almashish uchun lokal tarmoqqa ulanish kerak."
+        NSCameraUsageDescription: "Kompyuterdagi QR kodni skanerlash uchun."
+        NSPhotoLibraryUsageDescription: "Rasmlarni kompyuterga yuborish uchun."
+        NSPhotoLibraryAddUsageDescription: "Kompyuterdan olingan rasmlarni galereyaga saqlash uchun."
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true

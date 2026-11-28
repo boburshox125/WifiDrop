@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WiFiDrop">
+<meta name="theme-color" content="#1a1917">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>WiFiDrop</title>
+<style>
+:root{
+  --bg:#f5f3ee; --bg2:#ece9e1; --card:#ffffffcc; --line:#00000014;
+  --text:#1f1e1c; --muted:#6f6b63; --accent:#d97757; --accent2:#c4623f;
+  --accent-soft:#d977571f; --ok:#5e9e6e; --danger:#c94a4a;
+  --shadow:0 1px 2px #0000000d,0 8px 30px #0000000f;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1917; --bg2:#23211f; --card:#2a2826cc; --line:#ffffff12;
+    --text:#f2efe8; --muted:#a39e94; --accent:#e08a6b; --accent2:#d97757;
+    --accent-soft:#e08a6b24; --shadow:0 1px 2px #0000004d,0 10px 40px #00000059;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,sans-serif;
+  color:var(--text); background:var(--bg); min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -10%,var(--accent-soft),transparent 70%),
+                   radial-gradient(700px 400px at -10% 110%,var(--accent-soft),transparent 70%);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--accent),var(--accent2));box-shadow:0 6px 20px var(--accent-soft)}
+.logo svg{width:22px;height:22px}
+h1{font-size:20px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px}
+.pill{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+  padding:6px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(12px)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #5e9e6e33}
+.dot.off{background:var(--danger);box-shadow:0 0 0 3px #c94a4a33}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.grid.host{grid-template-columns:320px 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;
+  box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card h2{font-size:14px;margin:0 0 12px;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.card h2 .count{color:var(--muted);font-weight:500}
+.qr{background:#fff;color:#1f1e1c;font:600 13px ui-monospace,monospace;min-height:120px;border-radius:16px;padding:14px;display:grid;place-items:center;margin:4px 0 14px}
+.qr svg{width:100%;max-width:220px;height:auto}.qr img,.qr canvas{width:100%!important;max-width:220px;height:auto!important}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.kv b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all;text-align:right}
+.pin{font-size:30px!important;letter-spacing:.25em;color:var(--accent)}
+.drop{display:block;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:18px;padding:26px 16px;text-align:center;
+  background:var(--accent-soft);transition:.2s;cursor:pointer}
+.drop.over{transform:scale(1.01);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.drop .big{font-size:16px;font-weight:600;margin:8px 0 2px}
+.btn{appearance:none;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;
+  background:linear-gradient(140deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 14px var(--accent-soft);transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--bg2);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.queue{margin-top:12px;display:grid;gap:8px}
+.q{font-size:13px;background:var(--bg2);border-radius:12px;padding:9px 12px}
+.q .n{display:flex;justify-content:space-between;gap:10px}
+.q .n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:5px;border-radius:9px;background:var(--line);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}
+.files{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.f{position:relative;border-radius:16px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column}
+.thumb{text-decoration:none;aspect-ratio:1/1;display:grid;place-items:center;background:var(--bg2);overflow:hidden}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
+.ext{font-weight:800;font-size:18px;color:var(--accent);background:var(--accent-soft);padding:14px 12px;border-radius:14px;letter-spacing:.04em}
+.meta{padding:9px 10px 10px;font-size:12.5px}
+.meta .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .sz{color:var(--muted);font-size:11.5px}
+.acts{display:flex;gap:6px;margin-top:8px}
+.ic{flex:1;display:grid;place-items:center;height:32px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--text);cursor:pointer;text-decoration:none}
+.ic svg{width:16px;height:16px}
+.ic.del:hover{color:var(--danger)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:14px}
+textarea{width:100%;min-height:80px;resize:vertical;border-radius:14px;border:1px solid var(--line);background:var(--bg2);
+  color:var(--text);padding:12px;font:inherit}
+textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.texts{display:grid;gap:8px;margin-top:12px;max-height:320px;overflow:auto}
+.t{background:var(--bg2);border-radius:12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;word-break:break-word;position:relative}
+.t small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.t button{position:absolute;top:8px;right:8px;border:0;background:var(--card);color:var(--text);border-radius:8px;padding:4px 8px;font-size:11.5px;cursor:pointer}
+.login{max-width:380px;margin:12vh auto 0;text-align:center}
+.pinbox{display:flex;gap:10px;justify-content:center;margin:20px 0}
+.pinbox input{width:58px;height:66px;text-align:center;font-size:28px;font-weight:700;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.err{color:var(--danger);min-height:20px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;
+  background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13.5px;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.hidden{display:none!important}
+.stack{display:grid;gap:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 9a14.5 14.5 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1.2" fill="#fff"/></svg></div>
+    <div><h1>WiFiDrop</h1><div class="sub" id="sub">Wi-Fi orqali fayl almashish</div></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="status">Ulanmoqda…</span></div>
+  </header>
+
+  <!-- PIN kiritish (telefon) -->
+  <section class="login card hidden" id="login">
+    <h2 style="justify-content:center;font-size:18px">Kompyuterga ulanish</h2>
+    <div class="sub">Kompyuter ekranidagi 4 xonali PIN kodni kiriting</div>
+    <div class="pinbox" id="pinbox">
+      <input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1">
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <main class="grid hidden" id="app">
+    <aside class="card hidden" id="hostPanel">
+      <h2>📱 iPhone'ni ulash</h2>
+      <div class="sub" style="margin-bottom:10px">iPhone kamerasi bilan QR kodni skanerlang (ikkalasi bitta Wi-Fi'da bo'lsin)</div>
+      <div class="qr" id="qr"></div>
+      <div class="kv"><span>Manzil</span><b id="url">—</b></div>
+      <div class="kv"><span>PIN</span><b class="pin" id="pin">----</b></div>
+      <div class="kv"><span>Papka</span><b id="folder" style="font-size:11.5px">—</b></div>
+    </aside>
+
+    <div class="stack">
+      <section class="card">
+        <h2 id="sendTitle">⬆️ Yuborish</h2>
+        <label class="drop" id="drop">
+          <input type="file" id="pick" multiple hidden>
+          <div style="font-size:30px">✨</div>
+          <div class="big" id="dropBig">Fayl yoki rasm tanlang</div>
+          <div class="sub" id="dropSub">yoki shu yerga sudrab tashlang</div>
+        </label>
+        <div class="row">
+          <button class="btn" id="btnPhotos">🖼️ Rasmlar</button>
+          <button class="btn ghost" id="btnFiles">📁 Fayllar</button>
+        </div>
+        <input type="file" id="pickPhotos" accept="image/*,video/*" multiple hidden>
+        <div class="queue" id="queue"></div>
+      </section>
+
+      <section class="card">
+        <h2>🗂️ Fayllar <span class="count" id="fcount"></span></h2>
+        <div class="files" id="files"></div>
+        <div class="empty hidden" id="fempty">Hali fayl yo'q. Birinchi faylni yuboring!</div>
+      </section>
+
+      <section class="card">
+        <h2>📝 Umumiy bufer (matn, havola)</h2>
+        <textarea id="txt" placeholder="Matn yoki havolani yozing va yuboring…"></textarea>
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn ghost" id="clearTxt">Tozalash</button>
+          <button class="btn" id="sendTxt">Yuborish</button>
+        </div>
+        <div class="texts" id="texts"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/qrcode.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
+let PIN = store.get('wd_pin') || '';
+let INFO = null, VERSION = -1, ONLINE = true;
+
+const toast = (m) => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); };
+const fmt = b => b<1024? b+' B' : b<1048576? (b/1024).toFixed(1)+' KB' : b<1073741824? (b/1048576).toFixed(1)+' MB' : (b/1073741824).toFixed(2)+' GB';
+const esc = s => s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api = (p,o={}) => fetch(p,{...o,headers:{'X-Pin':PIN,...(o.headers||{})}});
+const fileUrl = (n,inline) => `/api/file/${encodeURIComponent(n)}?pin=${PIN}${inline?'&inline=1':''}`;
+
+async function boot(){
+  INFO = await (await fetch('/api/info')).json();
+  if (INFO.local){
+    $('#hostPanel').classList.remove('hidden'); $('#app').classList.add('host');
+    $('#url').textContent = INFO.url; $('#pin').textContent = INFO.pin; $('#folder').textContent = INFO.folder;
+    $('#sub').textContent = 'Kompyuter paneli · ' + INFO.host;
+    $('#sendTitle').textContent = '⬆️ Telefonga yuborish';
+    $('#btnPhotos').classList.add('hidden');
+    try { const q = qrcode(0,'M'); q.addData(INFO.url); q.make(); $('#qr').innerHTML = q.createSvgTag({cellSize:6, margin:0}); }
+    catch { $('#qr').textContent = INFO.url; }
+    showApp();
+  } else {
+    $('#sub').textContent = 'Ulangan: ' + INFO.host;
+    $('#sendTitle').textContent = '⬆️ Kompyuterga yuborish';
+    $('#dropSub').textContent = 'Rasm, video, hujjat — istalgan fayl';
+    const ok = PIN && (await fetch('/api/auth',{method:'POST',body:JSON.stringify({pin:PIN})})).ok;
+    ok ? showApp() : showLogin();
+  }
+}
+
+function showLogin(){
+  $('#login').classList.remove('hidden'); $('#app').classList.add('hidden');
+  const ins = [...document.querySelectorAll('#pinbox input')];
+  ins.forEach((el,i)=>{
+    el.oninput = async () => {
+      el.value = el.value.replace(/\D/g,'').slice(-1);
+      if (el.value && ins[i+1]) ins[i+1].focus();
+      const v = ins.map(x=>x.value).join('');
+      if (v.length===4){
+        const r = await fetch('/api/auth',{method:'POST',body:JSON.stringify({pin:v})});
+        if (r.ok){ PIN=v; store.set('wd_pin',v); $('#login').classList.add('hidden'); showApp(); }
+        else { $('#err').textContent='PIN noto\'g\'ri, qayta urinib ko\'ring'; ins.forEach(x=>x.value=''); ins[0].focus(); }
+      }
+    };
+    el.onkeydown = e => { if(e.key==='Backspace' && !el.value && ins[i-1]) ins[i-1].focus(); };
+  });
+  ins[0].focus();
+}
+
+function showApp(){ $('#app').classList.remove('hidden'); poll(); setInterval(poll, 2000); }
+
+async function poll(){
+  try{
+    const r = await api('/api/state');
+    if (r.status===401){ store.set('wd_pin',''); location.reload(); return; }
+    const s = await r.json(); setOnline(true);
+    if (s.version !== VERSION){ VERSION = s.version; renderFiles(s.files); renderTexts(s.texts); }
+  }catch{ setOnline(false); }
+}
+function setOnline(v){ if(v===ONLINE && VERSION!==-1) return; ONLINE=v; $('#dot').classList.toggle('off',!v); $('#status').textContent = v ? (INFO?.local?'Faol':'Ulangan') : 'Aloqa yo\'q'; }
+
+const ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>';
+const ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+function renderFiles(files){
+  $('#fcount').textContent = files.length ? `· ${files.length}` : '';
+  $('#fempty').classList.toggle('hidden', files.length>0);
+  $('#files').innerHTML = files.map(f=>{
+    const n = esc(f.name), ext = (f.name.split('.').pop()||'').slice(0,4).toUpperCase();
+    const thumb = f.type.startsWith('image/') ? `<img loading="lazy" src="${fileUrl(f.name,1)}" alt="">`
+                : f.type.startsWith('video/') ? `<video muted playsinline preload="metadata" src="${fileUrl(f.name,1)}#t=0.1"></video>`
+                : `<span class="ext">${esc(ext)||'FILE'}</span>`;
+    return `<div class="f"><a class="thumb" href="${fileUrl(f.name,1)}" target="_blank">${thumb}</a>
+      <div class="meta"><div class="nm" title="${n}">${n}</div><div class="sz">${fmt(f.size)}</div>
+      <div class="acts"><a class="ic" href="${fileUrl(f.name,1)}" target="_blank" title="Ochish">${ICON_EYE}</a>
+      <a class="ic" href="${fileUrl(f.name)}" download="${n}" title="Yuklab olish">${ICON_DL}</a>
+      <button class="ic del" data-del="${encodeURIComponent(f.name)}" title="O'chirish">${ICON_DEL}</button></div></div></div>`;
+  }).join('');
+}
+$('#files').onclick = async e => {
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  if(!confirm('Faylni o\'chirasizmi?')) return;
+  await api('/api/file/'+b.dataset.del,{method:'DELETE'}); toast('O\'chirildi'); poll();
+};
+
+function renderTexts(t){
+  $('#texts').innerHTML = t.slice().reverse().map(x=>`<div class="t"><small>${x.from} · ${new Date(x.time*1000).toLocaleTimeString()}</small>${esc(x.text)}<button data-copy="${x.id}">Nusxa</button></div>`).join('');
+  $('#texts').onclick = async e => { const b=e.target.closest('[data-copy]'); if(!b) return;
+    const it=t.find(x=>x.id===b.dataset.copy); try{ await navigator.clipboard.writeText(it.text); toast('Nusxalandi ✓'); }catch{ toast('Nusxalab bo\'lmadi'); } };
+}
+$('#sendTxt').onclick = async () => { const v=$('#txt').value; if(!v.trim()) return;
+  await api('/api/text',{method:'POST',body:JSON.stringify({text:v})}); $('#txt').value=''; toast('Yuborildi ✓'); poll(); };
+$('#clearTxt').onclick = async () => { await api('/api/texts',{method:'DELETE'}); poll(); };
+
+// ---------- upload ----------
+function upload(file){
+  return new Promise(res=>{
+    const el = document.createElement('div'); el.className='q';
+    el.innerHTML = `<div class="n"><span>${esc(file.name)}</span><span class="p">0%</span></div><div class="bar"><i></i></div>`;
+    $('#queue').prepend(el);
+    const xhr = new XMLHttpRequest(); const t0 = Date.now();
+    xhr.open('POST','/api/upload?name='+encodeURIComponent(file.name));
+    xhr.setRequestHeader('X-Pin',PIN);
+    xhr.upload.onprogress = e => { if(!e.lengthComputable) return; const p=e.loaded/e.total*100;
+      const sp = e.loaded/((Date.now()-t0)/1000||1);
+      el.querySelector('i').style.width=p+'%'; el.querySelector('.p').textContent=`${p.toFixed(0)}% · ${fmt(sp)}/s`; };
+    xhr.onload = () => { el.querySelector('.p').textContent = xhr.status===200?'✓ Tayyor':'✕ Xato';
+      el.querySelector('i').style.width='100%'; setTimeout(()=>el.remove(),3000); res(); };
+    xhr.onerror = () => { el.querySelector('.p').textContent='✕ Aloqa uzildi'; res(); };
+    xhr.send(file);
+  });
+}
+async function uploadAll(list){ const arr=[...list]; if(!arr.length) return;
+  for (const f of arr) await upload(f); toast(`${arr.length} ta fayl yuborildi ✓`); poll(); }
+$('#pick').onchange = e => { uploadAll(e.target.files); e.target.value=''; };
+$('#pickPhotos').onchange = e => { uploadAll(e.target.files); e.target.value=''; };
+$('#btnPhotos').onclick = () => $('#pickPhotos').click();
+$('#btnFiles').onclick = () => $('#pick').click();
+const drop = $('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>uploadAll(e.dataTransfer.files));
+document.addEventListener('paste',e=>{ if(e.target.tagName==='TEXTAREA') return; const fs=[...(e.clipboardData?.files||[])]; if(fs.length) uploadAll(fs); });
+
+boot().catch(()=>setOnline(false));
+</script>
+</body>
+</html>
